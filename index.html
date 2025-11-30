@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wardrobe</title>
+    <style>
+        :root {
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --accent-color: #0071e3;
+            --radius: 18px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        h1 { font-weight: 600; font-size: 32px; letter-spacing: -0.5px; }
+
+        button.primary-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button.primary-btn:hover { opacity: 0.9; }
+
+        /* Input Form Area */
+        .input-panel {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: none; /* Hidden by default */
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus { border-color: var(--accent-color); }
+
+        .file-upload {
+            border: 2px dashed #d2d2d7;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        
+        .file-upload:hover { border-color: var(--accent-color); color: var(--accent-color); }
+
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        button.cancel-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        /* Filter Section */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .filter-tag {
+            padding: 6px 16px;
+            background: #e5e5ea;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .filter-tag.active {
+            background: #1d1d1f;
+            color: white;
+        }
+
+        /* Grid Display */
+        .wardrobe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .item-card:hover { transform: scale(1.02); }
+
+        .card-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .card-info { padding: 16px; }
+
+        .card-category {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .card-brand {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card-details {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .utility-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .utility-high { background: #e6f7ed; color: #00a651; }
+        .utility-mid { background: #fff4ce; color: #d48806; }
+        .utility-low { background: #feebeb; color: #ed4040; }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-card:hover .delete-btn { opacity: 1; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-secondary);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>My Wardrobe</h1>
+        <button class="primary-btn" onclick="toggleForm()">+ 新增衣物</button>
+    </header>
+
+    <div id="inputPanel" class="input-panel">
+        <div class="file-upload" onclick="document.getElementById('imgInput').click()">
+            <span id="fileName">點擊上傳衣物照片</span>
+            <input type="file" id="imgInput" accept="image/*" style="display: none" onchange="previewFile()">
+        </div>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label>品項分類</label>
+                <select id="category">
+                    <option value="上衣">上衣</option>
+                    <option value="褲子">褲子</option>
+                    <option value="外套">外套</option>
+                    <option value="鞋子">鞋子</option>
+                    <option value="配件">配件</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>品牌</label>
+                <input type="text" id="brand" placeholder="例如：Uniqlo">
+            </div>
+            <div class="form-group">
+                <label>購買時間</label>
+                <input type="month" id="date">
+            </div>
+            <div class="form-group">
+                <label>價錢 (TWD)</label>
+                <input type="number" id="price" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>實用程度</label>
+                <select id="utility">
+                    <option value="High">高 (常穿)</option>
+                    <option value="Mid">中 (偶爾)</option>
+                    <option value="Low">低 (很少)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="cancel-btn" onclick="toggleForm()">取消</button>
+            <button class="primary-btn" onclick="saveItem()">儲存</button>
+        </div>
+    </div>
+
+    <div class="filters" id="filterContainer">
+        <div class="filter-tag active" onclick="filterItems('all', this)">全部</div>
+        <div class="filter-tag" onclick="filterItems('上衣', this)">上衣</div>
+        <div class="filter-tag" onclick="filterItems('褲子', this)">褲子</div>
+        <div class="filter-tag" onclick="filterItems('外套', this)">外套</div>
+        <div class="filter-tag" onclick="filterItems('鞋子', this)">鞋子</div>
+        <div class="filter-tag" onclick="filterItems('配件', this)">配件</div>
+    </div>
+
+    <div id="grid" class="wardrobe-grid">
+        </div>
+    
+    <div id="emptyMsg" class="empty-state" style="display: none;">
+        衣櫥是空的，快去新增第一件衣服吧！
+    </div>
+</div>
+
+<script>
+    // Config
+    const STORAGE_KEY = 'apple_wardrobe_data';
+    let wardrobe = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let currentImageBase64 = null;
+
+    // Initialize
+    window.onload = () => {
+        renderGrid(wardrobe);
+    };
+
+    // Toggle Form Visibility
+    function toggleForm() {
+        const panel = document.getElementById('inputPanel');
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        clearForm();
+    }
+
+    // Handle Image Upload & Resize (Important for LocalStorage limits)
+    function previewFile() {
+        const file = document.getElementById('imgInput').files[0];
+        if (!file) return;
+
+        document.getElementById('fileName').innerText = file.name;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.src = e.target.result;
+            img.onload = function() {
+                // Resize logic: Max width 400px to save storage
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const maxWidth = 400;
+                const scale = maxWidth / img.width;
+                
+                canvas.width = maxWidth;
+                canvas.height = img.height * scale;
+                
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                currentImageBase64 = canvas.toDataURL('image/jpeg', 0.7); // Compress
+            }
+        }
+        reader.readAsDataURL(file);
+    }
+
+    // Save Item
+    function saveItem() {
+        const brand = document.getElementById('brand').value;
+        const category = document.getElementById('category').value;
+        const date = document.getElementById('date').value;
+        const price = document.getElementById('price').value;
+        const utility = document.getElementById('utility').value;
+
+        if (!brand) {
+            alert('請至少輸入品牌名稱');
+            return;
+        }
+
+        const newItem = {
+            id: Date.now(),
+            image: currentImageBase64 || 'https://via.placeholder.com/400x400/e5e5ea/86868b?text=No+Image', // Default placeholder
+            category,
+            brand,
+            date,
+            price,
+            utility
+        };
+
+        wardrobe.unshift(newItem); // Add to top
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(wardrobe));
+        
+        renderGrid(wardrobe);
+        toggleForm();
+    }
+
+    // Delete Item
+    function deleteItem(id) {
+        if(confirm('確定要刪除這件衣物嗎？')) {
+            wardrobe = wardrobe.filter(item => item.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(wardrobe));
+            renderGrid(wardrobe);
+        }
+    }
+
+    // Render Grid
+    function renderGrid(data) {
+        const grid = document.getElementById('grid');
+        const emptyMsg = document.getElementById('emptyMsg');
+        grid.innerHTML = '';
+
+        if (data.length === 0) {
+            emptyMsg.style.display = 'block';
+            return;
+        } else {
+            emptyMsg.style.display = 'none';
+        }
+
+        data.forEach(item => {
+            const utilityClass = item.utility === 'High' ? 'utility-high' : (item.utility === 'Mid' ? 'utility-mid' : 'utility-low');
+            const utilityText = item.utility === 'High' ? '高實用' : (item.utility === 'Mid' ? '一般' : '低實用');
+
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <button class="delete-btn" onclick="deleteItem(${item.id})">×</button>
+                <img src="${item.image}" class="card-img" alt="${item.brand}">
+                <div class="card-info">
+                    <div class="card-category">${item.category}</div>
+                    <div class="card-brand">${item.brand}</div>
+                    <div class="card-details">
+                        <span>$${item.price || 0}</span>
+                        <span>${item.date || '--'}</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="utility-badge ${utilityClass}">${utilityText}</span>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // Filter Logic
+    function filterItems(category, element) {
+        // Update UI styling
+        document.querySelectorAll('.filter-tag').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+
+        if (category === 'all') {
+            renderGrid(wardrobe);
+        } else {
+            const filtered = wardrobe.filter(item => item.category === category);
+            renderGrid(filtered);
+        }
+    }
+
+    // Clear Form Helper
+    function clearForm() {
+        document.getElementById('brand').value = '';
+        document.getElementById('price').value = '';
+        document.getElementById('date').value = '';
+        document.getElementById('imgInput').value = '';
+        document.getElementById('fileName').innerText = '點擊上傳衣物照片';
+        currentImageBase64 = null;
+    }
+</script>
+
+</body>
+</html>
