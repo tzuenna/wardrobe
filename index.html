@@ -2,160 +2,90 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Wardrobe</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Wardrobe V2</title>
     <style>
         :root {
-            --bg-color: #f5f5f7;
+            --bg-color: #f2f2f7; /* Apple 淺灰背景 */
             --card-bg: #ffffff;
-            --text-primary: #1d1d1f;
-            --text-secondary: #86868b;
-            --accent-color: #0071e3;
-            --radius: 18px;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --text-primary: #1c1c1e;
+            --text-secondary: #8e8e93;
+            --accent-color: #007aff; /* Apple Blue */
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
-        * { box-sizing: border-box; outline: none; }
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
 
         body {
             font-family: var(--font-stack);
             background-color: var(--bg-color);
             color: var(--text-primary);
             margin: 0;
-            padding: 20px;
+            padding: 20px 16px;
             min-height: 100vh;
         }
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-        }
+        .container { max-width: 800px; margin: 0 auto; padding-bottom: 80px; }
 
         /* Header */
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            padding: 0 10px;
-        }
-
-        h1 { font-weight: 600; font-size: 32px; letter-spacing: -0.5px; }
-
-        button.primary-btn {
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            font-size: 15px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-
-        button.primary-btn:hover { opacity: 0.9; }
-
-        /* Input Form Area */
-        .input-panel {
-            background: var(--card-bg);
-            padding: 24px;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            margin-bottom: 30px;
-            display: none; /* Hidden by default */
-            animation: slideDown 0.3s ease-out;
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-        }
-
-        .form-group { display: flex; flex-direction: column; }
-        .form-group label {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-            font-weight: 500;
-        }
-
-        input, select {
-            padding: 10px 12px;
-            border: 1px solid #d2d2d7;
-            border-radius: 10px;
-            font-size: 15px;
-            background: #fff;
-            color: var(--text-primary);
-            transition: border-color 0.2s;
-        }
-
-        input:focus, select:focus { border-color: var(--accent-color); }
-
-        .file-upload {
-            border: 2px dashed #d2d2d7;
-            padding: 20px;
-            text-align: center;
-            border-radius: 10px;
-            cursor: pointer;
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-        }
-        
-        .file-upload:hover { border-color: var(--accent-color); color: var(--accent-color); }
-
-        .action-buttons {
-            margin-top: 20px;
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        button.cancel-btn {
-            background: transparent;
-            color: var(--text-secondary);
-            border: none;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        /* Filter Section */
-        .filters {
-            display: flex;
-            gap: 10px;
+            display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 20px;
+        }
+        h1 { font-weight: 700; font-size: 28px; margin: 0; letter-spacing: -0.5px; }
+
+        /* Dashboard (統計列) */
+        .dashboard-scroll {
+            display: flex;
+            gap: 10px;
             overflow-x: auto;
-            padding-bottom: 10px;
+            padding-bottom: 5px;
+            margin-bottom: 20px;
+            /* 隱藏捲軸 */
+            -ms-overflow-style: none; scrollbar-width: none;
         }
+        .dashboard-scroll::-webkit-scrollbar { display: none; }
 
-        .filter-tag {
-            padding: 6px 16px;
-            background: #e5e5ea;
+        .stat-pill {
+            background: var(--card-bg);
+            padding: 10px 16px;
             border-radius: 20px;
-            font-size: 13px;
-            color: var(--text-secondary);
-            cursor: pointer;
+            box-shadow: var(--shadow);
             white-space: nowrap;
-            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
         }
 
-        .filter-tag.active {
-            background: #1d1d1f;
+        .stat-pill.active {
+            background: var(--text-primary);
+            color: white;
+        }
+        .stat-pill.active .count-badge {
+            background: rgba(255,255,255,0.2);
             color: white;
         }
 
-        /* Grid Display */
+        .stat-name { font-size: 14px; font-weight: 500; }
+        .count-badge {
+            background: #f2f2f7;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* 網格列表 */
         .wardrobe-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* 手機雙排 */
+            gap: 15px;
         }
 
         .item-card {
@@ -163,82 +93,83 @@
             border-radius: var(--radius);
             overflow: hidden;
             box-shadow: var(--shadow);
-            transition: transform 0.2s;
             position: relative;
         }
 
-        .item-card:hover { transform: scale(1.02); }
-
         .card-img {
             width: 100%;
-            height: 220px;
+            aspect-ratio: 3/4; /* 衣服照片比例 */
             object-fit: cover;
-            background: #f0f0f0;
+            background: #e5e5ea;
         }
 
-        .card-info { padding: 16px; }
-
-        .card-category {
-            font-size: 11px;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
-        }
-
-        .card-brand {
-            font-size: 17px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .card-details {
-            font-size: 13px;
-            color: var(--text-secondary);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .utility-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .utility-high { background: #e6f7ed; color: #00a651; }
-        .utility-mid { background: #fff4ce; color: #d48806; }
-        .utility-low { background: #feebeb; color: #ed4040; }
-
+        .card-info { padding: 12px; }
+        .card-brand { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .card-meta { font-size: 12px; color: var(--text-secondary); display: flex; justify-content: space-between; }
+        
         .delete-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.5);
+            position: absolute; top: 8px; right: 8px;
+            background: rgba(0,0,0,0.6); color: white;
+            border: none; width: 24px; height: 24px; border-radius: 50%;
+            font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* 浮動新增按鈕 (FAB) */
+        .fab {
+            position: fixed; bottom: 30px; right: 20px;
+            width: 56px; height: 56px;
+            background: var(--text-primary);
             color: white;
-            border: none;
-            width: 28px;
-            height: 28px;
             border-radius: 50%;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-size: 30px;
             cursor: pointer;
-            opacity: 0;
-            transition: opacity 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            z-index: 100;
+            display: flex; align-items: center; justify-content: center;
         }
 
-        .item-card:hover .delete-btn { opacity: 1; }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 60px 0;
-            color: var(--text-secondary);
+        /* 輸入表單 Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 200;
+            display: none; align-items: flex-end; /* 手機版從下面滑出來 */
+        }
+        
+        .modal-card {
+            background: var(--bg-color);
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 20px 20px 0 0;
+            padding: 24px;
+            animation: slideUp 0.3s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        
+        input, select {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            background: white; font-size: 16px; color: var(--text-primary);
+        }
+
+        .upload-box {
+            background: white; padding: 30px; border-radius: 12px;
+            text-align: center; color: var(--accent-color); font-weight: 500;
+            margin-bottom: 20px; border: 2px dashed #d1d1d6; cursor: pointer;
+        }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 24px; }
+        .btn { flex: 1; padding: 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: var(--text-primary); color: white; }
+        .btn-cancel { background: #e5e5ea; color: var(--text-primary); }
+
+        .empty-state { text-align: center; color: var(--text-secondary); margin-top: 60px; }
     </style>
 </head>
 <body>
@@ -246,187 +177,156 @@
 <div class="container">
     <header>
         <h1>My Wardrobe</h1>
-        <button class="primary-btn" onclick="toggleForm()">+ 新增衣物</button>
     </header>
 
-    <div id="inputPanel" class="input-panel">
-        <div class="file-upload" onclick="document.getElementById('imgInput').click()">
-            <span id="fileName">點擊上傳衣物照片</span>
-            <input type="file" id="imgInput" accept="image/*" style="display: none" onchange="previewFile()">
+    <div class="dashboard-scroll" id="dashboard">
         </div>
+
+    <div id="grid" class="wardrobe-grid"></div>
+    <div id="emptyMsg" class="empty-state">衣櫥空空的<br>點擊右下角按鈕新增</div>
+
+    <button class="fab" onclick="openModal()">＋</button>
+</div>
+
+<div id="modal" class="modal-overlay">
+    <div class="modal-card">
+        <h2 style="margin: 0 0 20px 0; font-size: 20px;">新增衣物</h2>
         
-        <div class="form-grid">
-            <div class="form-group">
-                <label>品項分類</label>
-                <select id="category">
-                    <option value="上衣">上衣</option>
-                    <option value="褲子">褲子</option>
-                    <option value="外套">外套</option>
-                    <option value="鞋子">鞋子</option>
-                    <option value="配件">配件</option>
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <span id="uploadText">📷 點擊拍/選照片</span>
+            <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleImage(this)">
+        </div>
+
+        <div class="form-group">
+            <label>分類 (Category)</label>
+            <select id="inp_cat">
+                <option value="厚上衣">厚上衣</option>
+                <option value="薄上衣">薄上衣</option>
+                <option value="褲子">褲子</option>
+                <option value="裙子">裙子</option>
+                <option value="洋裝">洋裝</option>
+                <option value="厚外套">厚外套</option>
+                <option value="薄外套">薄外套</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>品牌 (Brand)</label>
+            <input type="text" id="inp_brand" placeholder="例如：Uniqlo">
+        </div>
+
+        <div class="form-group" style="display:flex; gap:10px;">
+            <div style="flex:1">
+                <label>價錢</label>
+                <input type="number" id="inp_price" placeholder="$">
+            </div>
+            <div style="flex:1">
+                <label>實用度</label>
+                <select id="inp_util">
+                    <option value="高">高 (常穿)</option>
+                    <option value="中">中 (偶爾)</option>
+                    <option value="低">低 (很少)</option>
                 </select>
             </div>
-            <div class="form-group">
-                <label>品牌</label>
-                <input type="text" id="brand" placeholder="例如：Uniqlo">
-            </div>
-            <div class="form-group">
-                <label>購買時間</label>
-                <input type="month" id="date">
-            </div>
-            <div class="form-group">
-                <label>價錢 (TWD)</label>
-                <input type="number" id="price" placeholder="0">
-            </div>
-            <div class="form-group">
-                <label>實用程度</label>
-                <select id="utility">
-                    <option value="High">高 (常穿)</option>
-                    <option value="Mid">中 (偶爾)</option>
-                    <option value="Low">低 (很少)</option>
-                </select>
-            </div>
         </div>
 
-        <div class="action-buttons">
-            <button class="cancel-btn" onclick="toggleForm()">取消</button>
-            <button class="primary-btn" onclick="saveItem()">儲存</button>
+        <div class="btn-group">
+            <button class="btn btn-cancel" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveItem()">儲存</button>
         </div>
-    </div>
-
-    <div class="filters" id="filterContainer">
-        <div class="filter-tag active" onclick="filterItems('all', this)">全部</div>
-        <div class="filter-tag" onclick="filterItems('上衣', this)">上衣</div>
-        <div class="filter-tag" onclick="filterItems('褲子', this)">褲子</div>
-        <div class="filter-tag" onclick="filterItems('外套', this)">外套</div>
-        <div class="filter-tag" onclick="filterItems('鞋子', this)">鞋子</div>
-        <div class="filter-tag" onclick="filterItems('配件', this)">配件</div>
-    </div>
-
-    <div id="grid" class="wardrobe-grid">
-        </div>
-    
-    <div id="emptyMsg" class="empty-state" style="display: none;">
-        衣櫥是空的，快去新增第一件衣服吧！
     </div>
 </div>
 
 <script>
-    // Config
-    const STORAGE_KEY = 'apple_wardrobe_data';
-    let wardrobe = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    let currentImageBase64 = null;
+    // --- Config ---
+    const DB_KEY = 'wardrobe_v2';
+    // 定義您的 7 大類別
+    const CATEGORIES = ['厚上衣', '薄上衣', '褲子', '裙子', '洋裝', '厚外套', '薄外套'];
+    
+    let wardrobe = [];
+    let currentFilter = 'All';
+    let tempImg = null; // 暫存圖片
 
-    // Initialize
+    // --- Init ---
     window.onload = () => {
-        renderGrid(wardrobe);
+        const saved = localStorage.getItem(DB_KEY);
+        if (saved) wardrobe = JSON.parse(saved);
+        updateUI();
     };
 
-    // Toggle Form Visibility
-    function toggleForm() {
-        const panel = document.getElementById('inputPanel');
-        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
-        clearForm();
+    // --- Core Logic ---
+    function updateUI() {
+        renderDashboard();
+        renderGrid();
     }
 
-    // Handle Image Upload & Resize (Important for LocalStorage limits)
-    function previewFile() {
-        const file = document.getElementById('imgInput').files[0];
-        if (!file) return;
+    // 1. 渲染儀表板 (含統計數字)
+    function renderDashboard() {
+        const board = document.getElementById('dashboard');
+        board.innerHTML = '';
 
-        document.getElementById('fileName').innerText = file.name;
+        // 產生「全部」標籤
+        createPill(board, 'All', '全部', wardrobe.length);
 
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.src = e.target.result;
-            img.onload = function() {
-                // Resize logic: Max width 400px to save storage
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                const maxWidth = 400;
-                const scale = maxWidth / img.width;
-                
-                canvas.width = maxWidth;
-                canvas.height = img.height * scale;
-                
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                currentImageBase64 = canvas.toDataURL('image/jpeg', 0.7); // Compress
-            }
-        }
-        reader.readAsDataURL(file);
+        // 產生「各類別」標籤
+        CATEGORIES.forEach(cat => {
+            // 計算該類別數量
+            const count = wardrobe.filter(item => item.category === cat).length;
+            createPill(board, cat, cat, count);
+        });
     }
 
-    // Save Item
-    function saveItem() {
-        const brand = document.getElementById('brand').value;
-        const category = document.getElementById('category').value;
-        const date = document.getElementById('date').value;
-        const price = document.getElementById('price').value;
-        const utility = document.getElementById('utility').value;
-
-        if (!brand) {
-            alert('請至少輸入品牌名稱');
-            return;
-        }
-
-        const newItem = {
-            id: Date.now(),
-            image: currentImageBase64 || 'https://via.placeholder.com/400x400/e5e5ea/86868b?text=No+Image', // Default placeholder
-            category,
-            brand,
-            date,
-            price,
-            utility
+    function createPill(container, filterKey, label, count) {
+        const div = document.createElement('div');
+        div.className = `stat-pill ${currentFilter === filterKey ? 'active' : ''}`;
+        div.innerHTML = `
+            <span class="stat-name">${label}</span>
+            <span class="count-badge">${count}</span>
+        `;
+        div.onclick = () => {
+            currentFilter = filterKey;
+            updateUI();
         };
-
-        wardrobe.unshift(newItem); // Add to top
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(wardrobe));
-        
-        renderGrid(wardrobe);
-        toggleForm();
+        container.appendChild(div);
     }
 
-    // Delete Item
-    function deleteItem(id) {
-        if(confirm('確定要刪除這件衣物嗎？')) {
-            wardrobe = wardrobe.filter(item => item.id !== id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(wardrobe));
-            renderGrid(wardrobe);
-        }
-    }
-
-    // Render Grid
-    function renderGrid(data) {
+    // 2. 渲染網格
+    function renderGrid() {
         const grid = document.getElementById('grid');
         const emptyMsg = document.getElementById('emptyMsg');
         grid.innerHTML = '';
 
-        if (data.length === 0) {
-            emptyMsg.style.display = 'block';
-            return;
-        } else {
-            emptyMsg.style.display = 'none';
+        // 篩選資料
+        let displayData = wardrobe;
+        if (currentFilter !== 'All') {
+            displayData = wardrobe.filter(item => item.category === currentFilter);
         }
 
-        data.forEach(item => {
-            const utilityClass = item.utility === 'High' ? 'utility-high' : (item.utility === 'Mid' ? 'utility-mid' : 'utility-low');
-            const utilityText = item.utility === 'High' ? '高實用' : (item.utility === 'Mid' ? '一般' : '低實用');
+        if (displayData.length === 0) {
+            emptyMsg.style.display = 'block';
+            emptyMsg.innerHTML = currentFilter === 'All' ? '衣櫥空空的<br>點擊右下角按鈕新增' : '這個分類還沒有衣服';
+            return;
+        }
+        emptyMsg.style.display = 'none';
 
+        // 顯示卡片
+        displayData.forEach(item => {
             const card = document.createElement('div');
             card.className = 'item-card';
+            
+            // 實用度顏色標記
+            let utilColor = '#34c759'; // 高 - 綠
+            if(item.utility === '中') utilColor = '#ffcc00'; // 黃
+            if(item.utility === '低') utilColor = '#ff3b30'; // 紅
+
             card.innerHTML = `
                 <button class="delete-btn" onclick="deleteItem(${item.id})">×</button>
-                <img src="${item.image}" class="card-img" alt="${item.brand}">
+                <img src="${item.image}" class="card-img" loading="lazy">
                 <div class="card-info">
-                    <div class="card-category">${item.category}</div>
                     <div class="card-brand">${item.brand}</div>
-                    <div class="card-details">
-                        <span>$${item.price || 0}</span>
-                        <span>${item.date || '--'}</span>
-                    </div>
-                    <div style="margin-top: 10px;">
-                        <span class="utility-badge ${utilityClass}">${utilityText}</span>
+                    <div class="card-meta">
+                        <span>$${item.price}</span>
+                        <span style="color:${utilColor}">● ${item.utility}</span>
                     </div>
                 </div>
             `;
@@ -434,28 +334,74 @@
         });
     }
 
-    // Filter Logic
-    function filterItems(category, element) {
-        // Update UI styling
-        document.querySelectorAll('.filter-tag').forEach(el => el.classList.remove('active'));
-        element.classList.add('active');
+    // --- Actions ---
+    function openModal() {
+        document.getElementById('modal').style.display = 'flex';
+        // Reset
+        document.getElementById('inp_brand').value = '';
+        document.getElementById('inp_price').value = '';
+        document.getElementById('uploadText').innerText = '📷 點擊拍/選照片';
+        tempImg = null;
+    }
 
-        if (category === 'all') {
-            renderGrid(wardrobe);
-        } else {
-            const filtered = wardrobe.filter(item => item.category === category);
-            renderGrid(filtered);
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+    }
+
+    function handleImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // 壓縮圖片 (為了不爆容量)
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    // 縮圖寬度 300px
+                    const scale = 300 / img.width;
+                    canvas.width = 300;
+                    canvas.height = img.height * scale;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    tempImg = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    document.getElementById('uploadText').innerText = '✅ 照片已選取';
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
         }
     }
 
-    // Clear Form Helper
-    function clearForm() {
-        document.getElementById('brand').value = '';
-        document.getElementById('price').value = '';
-        document.getElementById('date').value = '';
-        document.getElementById('imgInput').value = '';
-        document.getElementById('fileName').innerText = '點擊上傳衣物照片';
-        currentImageBase64 = null;
+    function saveItem() {
+        const brand = document.getElementById('inp_brand').value || '未命名';
+        const cat = document.getElementById('inp_cat').value;
+        const price = document.getElementById('inp_price').value || 0;
+        const util = document.getElementById('inp_util').value;
+
+        const newItem = {
+            id: Date.now(),
+            image: tempImg || 'https://via.placeholder.com/300x400/eee/999?text=No+Photo',
+            category: cat,
+            brand: brand,
+            price: price,
+            utility: util,
+            date: new Date().toLocaleDateString()
+        };
+
+        wardrobe.unshift(newItem); // 加到最前面
+        localStorage.setItem(DB_KEY, JSON.stringify(wardrobe));
+        
+        closeModal();
+        currentFilter = 'All'; // 回到全部頁面看新衣服
+        updateUI();
+    }
+
+    function deleteItem(id) {
+        if(confirm('確定要丟掉這件衣服嗎？')) {
+            wardrobe = wardrobe.filter(item => item.id !== id);
+            localStorage.setItem(DB_KEY, JSON.stringify(wardrobe));
+            updateUI();
+        }
     }
 </script>
 
